@@ -46,6 +46,6 @@ Other changes:
 - `lock` accepts `notes`, and `role_assignments` accepts `name`.
 - Role names are matched, ignoring case, against the role definitions that can be assigned in the resource group, and an unknown name fails during plan. Use the ID of a custom role that can only be assigned on the environment.
 - Diagnostic settings compare only the configured log and metric categories, because Azure also returns every other category group as disabled. A category enabled outside Terraform is therefore not reported as a change.
-- Adding, removing or resizing a workload profile updates the environment in place. Only switching between a Consumption-only environment and a workload profiles environment, by setting or clearing `workload_profiles`, replaces it.
+- Adding, removing or resizing a workload profile updates the environment in place. The environment is only replaced when `workload_profiles` is set or cleared, which switches between a Consumption-only environment and a workload profiles environment, or when a Dedicated GPU profile is added, removed or changed. Azure only accepts Dedicated GPU profiles when the environment is created.
 
 > Major version Zero (0.y.z) is for initial development. Anything MAY change at any time. A module SHOULD NOT be considered stable till at least it is major version one (1.0.0) or greater. Changes will always be via new versions being published and no changes will be made to existing published versions. For more details please go to <https://semver.org/>

@@ -1,7 +1,9 @@
 # The AzAPI provider replaces the environment when the value of a `replace_triggers_refs` path differs
 # between the state and the plan. Mocked providers skip that comparison, so these runs check the paths
-# themselves: none may read the workload profile list, which changes whenever a profile is added or
-# removed, and the switch to or from a Consumption-only environment must still be compared.
+# themselves. Only two may read the workload profiles: whether there are any, because a Consumption-only
+# environment cannot become a workload profiles environment, and the Dedicated GPU profiles, which Azure
+# only accepts when the environment is created. Any other path that reads the list replaces the
+# environment whenever a profile is added or removed.
 mock_provider "azapi" {
   mock_data "azapi_client_config" {
     defaults = {
@@ -38,12 +40,19 @@ run "consumption_profile_only" {
     error_message = "The environment should have only the Consumption profile."
   }
   assert {
-    condition     = !anytrue([for ref in azapi_resource.this.replace_triggers_refs : strcontains(ref, "workloadProfiles[") || strcontains(ref, "workloadProfileType")])
-    error_message = "No replacement trigger may read the workload profiles, or adding or removing a profile replaces the environment."
+    condition = length(setsubtract(
+      [for ref in azapi_resource.this.replace_triggers_refs : ref if strcontains(ref, "workloadProfile")],
+      ["properties.workloadProfiles != `null`", "sort(properties.workloadProfiles[?starts_with(workloadProfileType, 'NC')].join(':', [name, workloadProfileType]))"],
+    )) == 0
+    error_message = "No other replacement trigger may read the workload profiles, or adding or removing a profile replaces the environment."
   }
   assert {
     condition     = contains(azapi_resource.this.replace_triggers_refs, "properties.workloadProfiles != `null`")
     error_message = "Switching between a Consumption-only environment and a workload profiles environment should still replace the environment."
+  }
+  assert {
+    condition     = contains(azapi_resource.this.replace_triggers_refs, "sort(properties.workloadProfiles[?starts_with(workloadProfileType, 'NC')].join(':', [name, workloadProfileType]))")
+    error_message = "Adding, removing or changing a Dedicated GPU profile should still replace the environment."
   }
 }
 
@@ -70,7 +79,10 @@ run "dedicated_profile_added" {
     error_message = "The environment should have the D8 and Consumption profiles."
   }
   assert {
-    condition     = !anytrue([for ref in azapi_resource.this.replace_triggers_refs : strcontains(ref, "workloadProfiles[") || strcontains(ref, "workloadProfileType")])
-    error_message = "No replacement trigger may read the workload profiles, or adding or removing a profile replaces the environment."
+    condition = length(setsubtract(
+      [for ref in azapi_resource.this.replace_triggers_refs : ref if strcontains(ref, "workloadProfile")],
+      ["properties.workloadProfiles != `null`", "sort(properties.workloadProfiles[?starts_with(workloadProfileType, 'NC')].join(':', [name, workloadProfileType]))"],
+    )) == 0
+    error_message = "No other replacement trigger may read the workload profiles, or adding or removing a profile replaces the environment."
   }
 }

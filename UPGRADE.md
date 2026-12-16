@@ -8,9 +8,12 @@ It is intentionally focused on migration work you may need to do in your configu
 
 ## 0.6.0 to 0.6.1
 
-No input changes are needed. Adding, removing or resizing a workload profile now updates the environment in place instead of replacing it. Setting or clearing `workload_profiles`, which switches between a Consumption-only environment and a workload profiles environment, still replaces it, because Azure cannot convert one into the other.
+No input changes are needed. Adding, removing or resizing a workload profile now updates the environment in place instead of replacing it. The environment is still replaced when:
 
-The first plan updates the environment in place with the same settings, to record its new replacement triggers. It must not destroy or replace anything.
+- `workload_profiles` is set or cleared, which switches between a Consumption-only environment and a workload profiles environment. Azure cannot convert one into the other.
+- a Dedicated GPU profile (`NC24-A100`, `NC48-A100` or `NC96-A100`) is added, removed or changed. Azure only accepts these profiles when the environment is created. Consumption GPU profiles are updated in place.
+
+The first plan updates the environment in place with the same settings, to record its new replacement triggers. It must not destroy or replace anything. A `ReadOnly` lock blocks that update, so change it to `CanNotDelete`, or remove it, until the upgrade is applied.
 
 ---
 
