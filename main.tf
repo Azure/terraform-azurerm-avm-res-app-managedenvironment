@@ -12,7 +12,11 @@ resource "azapi_resource" "this" {
     "properties.vnetConfiguration.infrastructureSubnetId",
     "properties.vnetConfiguration.internal",
     "properties.zoneRedundant",
-    "properties.workloadProfiles[*].workloadProfileType",
+    # Workload profiles are added, removed and resized in place. Only switching between a Consumption-only
+    # environment and a workload profiles environment, or changing the Dedicated GPU profiles, which Azure
+    # only accepts when the environment is created, needs a new environment, so only those are compared.
+    "properties.workloadProfiles != `null`",
+    "sort(properties.workloadProfiles[?starts_with(workloadProfileType, 'NC')].join(':', [name, workloadProfileType]))",
   ]
   response_export_values = [
     "identity",

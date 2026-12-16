@@ -34,7 +34,7 @@ The lock, role assignments and diagnostic settings are now AzAPI resources, and 
    }
    ```
 
-1. Run `terraform init -upgrade`, then `terraform plan`. The plan must not destroy or replace anything. It moves the environment without changes, updates the lock, role assignments and diagnostic settings in place with the same settings, and adds:
+1. Run `terraform init -upgrade`, then `terraform plan`. The plan must not destroy or replace anything. It moves the environment and updates it in place with the same settings, to record its new replacement triggers. It updates the lock, role assignments and diagnostic settings in place with the same settings, and adds:
    - a `random_uuid` for each role assignment, which only exists in the state. The assignments keep their names;
    - `time_sleep.lock_removal`, when a lock is set;
    - the AVM telemetry resources, when telemetry is enabled. The previous telemetry resources are removed from the state without being destroyed.
@@ -48,6 +48,7 @@ Other changes:
 - `lock` accepts `notes`, and `role_assignments` accepts `name`.
 - Role names are matched, ignoring case, against the role definitions that can be assigned in the resource group, and an unknown name fails during plan. Use the ID of a custom role that can only be assigned on the environment.
 - Diagnostic settings compare only the configured log and metric categories, because Azure also returns every other category group as disabled. A category enabled outside Terraform is therefore not reported as a change.
+- Adding, removing or resizing a workload profile updates the environment in place. The environment is only replaced when `workload_profiles` is set or cleared, which switches between a Consumption-only environment and a workload profiles environment, or when a Dedicated GPU profile is added, removed or changed. Azure only accepts Dedicated GPU profiles when the environment is created.
 
 > Major version Zero (0.y.z) is for initial development. Anything MAY change at any time. A module SHOULD NOT be considered stable till at least it is major version one (1.0.0) or greater. Changes will always be via new versions being published and no changes will be made to existing published versions. For more details please go to <https://semver.org/>
 
