@@ -6,6 +6,14 @@ It is intentionally focused on migration work you may need to do in your configu
 
 ---
 
+## 0.6.0 to 0.6.1
+
+No input changes are needed. Adding, removing or resizing a workload profile now updates the environment in place instead of replacing it. Setting or clearing `workload_profiles`, which switches between a Consumption-only environment and a workload profiles environment, still replaces it, because Azure cannot convert one into the other.
+
+The first plan updates the environment in place with the same settings, to record its new replacement triggers. It must not destroy or replace anything.
+
+---
+
 ## 0.5.x to 0.6.0
 
 No input changes are needed. The lock, role assignments and diagnostic settings move from the AzureRM provider to AzAPI in place, and the module no longer requires the AzureRM provider. It now requires the `hashicorp/time` provider, so run `terraform init -upgrade`.

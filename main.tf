@@ -12,7 +12,9 @@ resource "azapi_resource" "this" {
     "properties.vnetConfiguration.infrastructureSubnetId",
     "properties.vnetConfiguration.internal",
     "properties.zoneRedundant",
-    "properties.workloadProfiles[*].workloadProfileType",
+    # Workload profiles are added, removed and resized in place. Only switching between a Consumption-only
+    # environment and a workload profiles environment needs a new environment, so only that is compared.
+    "properties.workloadProfiles != `null`",
   ]
   response_export_values = [
     "identity",
